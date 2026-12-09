@@ -34,3 +34,10 @@ All notable changes to DPrint Spooler Manager are documented in this file.
 - Dark Modern and Light themes.
 - Manual refresh and automatic refresh toggle.
 - Queue table sorting and native scrollbars.
+
+### Known Issues
+- The queue table's sort-direction indicator is not visibly rendered in the current baseline. Sorting itself remains available.
+
+## [Unreleased]
+
+- Future changes and improvements.
