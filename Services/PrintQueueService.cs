@@ -15,7 +15,7 @@ public static class PrintQueueService
         var jobs = new List<PrintJob>();
 
         using var searcher = new ManagementObjectSearcher(
-            "SELECT Name, Document, Owner, Status, JobStatus, " +
+            "SELECT Name, Document, Owner, JobStatus, StatusMask, " +
             "TotalPages, PagesPrinted, TimeSubmitted " +
             "FROM Win32_PrintJob");
 
@@ -93,26 +93,45 @@ public static class PrintQueueService
         }
     }
 
-    private static string GetJobStatus(
-        ManagementObject item)
+    private static string GetJobStatus(ManagementObject item)
     {
-        int code = GetInt(item, "JobStatus");
+        uint statusMask = GetUInt32(item, "StatusMask");
 
-        if ((code & 64) != 0) return "Offline";
-        if ((code & 32) != 0) return "Paper Out";
-        if ((code & 1024) != 0) return "User Intervention";
-        if ((code & 512) != 0) return "Blocked";
-        if ((code & 2) != 0) return "Error";
-        if ((code & 1) != 0) return "Paused";
-        if ((code & 4) != 0) return "Deleting";
-        if ((code & 16) != 0) return "Printing";
-        if ((code & 8) != 0) return "Spooling";
+        // StatusMask is a bit field. Check exceptional states before normal
+        // progress states because more than one bit can be set at once.
+        if ((statusMask & 2) != 0) return "Error";
+        if ((statusMask & 1024) != 0) return "User Intervention";
+        if ((statusMask & 32) != 0) return "Offline";
+        if ((statusMask & 64) != 0) return "Paper Out";
+        if ((statusMask & 512) != 0) return "Blocked";
+        if ((statusMask & 1) != 0) return "Paused";
+        if ((statusMask & 4) != 0) return "Deleting";
+        if ((statusMask & 2048) != 0) return "Restarting";
+        if ((statusMask & 16) != 0) return "Printing";
+        if ((statusMask & 8) != 0) return "Spooling";
+        if ((statusMask & 128) != 0) return "Printed";
+        if ((statusMask & 256) != 0) return "Deleted";
 
-        string status = GetString(item, "Status");
+        // JobStatus is a free-form string. Status is the WMI object's
+        // operational health and is not a substitute for the job state.
+        string jobStatus = GetString(item, "JobStatus");
 
-        return string.IsNullOrWhiteSpace(status)
+        return string.IsNullOrWhiteSpace(jobStatus)
             ? "Pending"
-            : status;
+            : jobStatus;
+    }
+
+    private static uint GetUInt32(
+        ManagementBaseObject item, string property)
+    {
+        try
+        {
+            return Convert.ToUInt32(item[property] ?? 0);
+        }
+        catch
+        {
+            return 0;
+        }
     }
 
     // =========================

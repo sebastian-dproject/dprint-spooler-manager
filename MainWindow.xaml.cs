@@ -113,18 +113,16 @@ public partial class MainWindow : Window
     {
         if (QueueGrid.SelectedItem is not PrintJob selectedJob)
         {
-            MessageBox.Show("Select a print job first.", "Clear Selected Job",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            CustomDialogWindow.Show(this, "Clear Selected Job",
+                "Select a print job first.", AppDialogKind.Information);
             return;
         }
 
-        var answer = MessageBox.Show(
+        bool confirmed = CustomDialogWindow.Show(this, "Clear Selected Job",
             $"Delete this print job?\n\nDocument: {selectedJob.Document}\nPrinter: {selectedJob.Printer}",
-            "Clear Selected Job",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
+            AppDialogKind.Warning, showCancel: true, confirmText: "Clear");
 
-        if (answer != MessageBoxResult.Yes)
+        if (!confirmed)
             return;
 
         string document = selectedJob.Document;
@@ -143,18 +141,16 @@ public partial class MainWindow : Window
     {
         if (_jobs.Count == 0)
         {
-            MessageBox.Show("There are no pending print jobs.", "Clear All Queues",
-                MessageBoxButton.OK, MessageBoxImage.Information);
+            CustomDialogWindow.Show(this, "Clear All Queues",
+                "There are no pending print jobs.", AppDialogKind.Information);
             return;
         }
 
-        var answer = MessageBox.Show(
+        bool confirmed = CustomDialogWindow.Show(this, "Clear All Queues",
             "Delete ALL pending print jobs from ALL printers?\n\nThis action cannot be undone.",
-            "Clear All Queues",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Warning);
+            AppDialogKind.Warning, showCancel: true, confirmText: "Clear All");
 
-        if (answer != MessageBoxResult.Yes)
+        if (!confirmed)
             return;
 
         await RunAction(
@@ -192,8 +188,8 @@ public partial class MainWindow : Window
             OperationText.Text = "Operation: Failed";
             OperationText.Foreground = (Brush)FindResource("StatusError");
 
-            MessageBox.Show(ex.Message, "Operation Failed",
-                MessageBoxButton.OK, MessageBoxImage.Error);
+            CustomDialogWindow.Show(this, "Operation Failed",
+                ex.Message, AppDialogKind.Error);
         }
         finally
         {
@@ -310,6 +306,8 @@ public partial class MainWindow : Window
             SetBrush(resources, "BorderBrush", "#374151");
             SetBrush(resources, "GridLine", "#374151");
             SetBrush(resources, "HeaderBackground", "#273449");
+            SetBrush(resources, "HeaderHoverBackground", "#34445B");
+            SetBrush(resources, "HeaderPressedBackground", "#40536D");
             SetBrush(resources, "ButtonBackground", "#374151");
             SetBrush(resources, "ButtonForeground", "#F3F4F6");
             SetBrush(resources, "SelectedRowBackground", "#1D4ED8");
@@ -333,6 +331,8 @@ public partial class MainWindow : Window
             SetBrush(resources, "BorderBrush", "#E2E8F0");
             SetBrush(resources, "GridLine", "#E8EDF4");
             SetBrush(resources, "HeaderBackground", "#F7F9FC");
+            SetBrush(resources, "HeaderHoverBackground", "#EAF0F8");
+            SetBrush(resources, "HeaderPressedBackground", "#DCE6F2");
             SetBrush(resources, "ButtonBackground", "#E8EEF7");
             SetBrush(resources, "ButtonForeground", "#24344D");
             SetBrush(resources, "SelectedRowBackground", "#DBEAFE");

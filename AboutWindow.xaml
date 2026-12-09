@@ -24,7 +24,7 @@
         Margin="0,4,0,18"
         FontSize="12"
         Foreground="{DynamicResource SecondaryText}"
-        Text="Version 1.0.1" />
+        x:Name="VersionText" />
       <TextBlock
         Foreground="{DynamicResource PrimaryText}"
         Text="A lightweight Windows utility for monitoring and managing the Windows Print Spooler service and print queues."

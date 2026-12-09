@@ -13,6 +13,8 @@
         <SolidColorBrush x:Key="BorderBrush" Color="#374151" />
         <SolidColorBrush x:Key="GridLine" Color="#374151" />
         <SolidColorBrush x:Key="HeaderBackground" Color="#273449" />
+        <SolidColorBrush x:Key="HeaderHoverBackground" Color="#34445B" />
+        <SolidColorBrush x:Key="HeaderPressedBackground" Color="#40536D" />
         <SolidColorBrush x:Key="ButtonBackground" Color="#374151" />
         <SolidColorBrush x:Key="ButtonForeground" Color="#F3F4F6" />
         <SolidColorBrush x:Key="SelectedRowBackground" Color="#1D4ED8" />
@@ -87,6 +89,20 @@
             </Style.Triggers>
         </Style>
 
+        <Style x:Key="ColumnHeaderGripperStyle" TargetType="Thumb">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Cursor" Value="SizeWE" />
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="{TemplateBinding Background}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="Background" Value="{DynamicResource HeaderBackground}" />
             <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
@@ -107,7 +123,10 @@
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
-                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                                <ContentPresenter
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="Center"
+                                    SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                                 <TextBlock
                                     x:Name="SortArrow"
                                     Grid.Column="1"
@@ -117,19 +136,34 @@
                                     FontWeight="Bold"
                                     Foreground="{DynamicResource Accent}"
                                     Visibility="Collapsed" />
+                                <Thumb
+                                    x:Name="PART_LeftHeaderGripper"
+                                    Grid.ColumnSpan="2"
+                                    HorizontalAlignment="Left"
+                                    Style="{StaticResource ColumnHeaderGripperStyle}" />
+                                <Thumb
+                                    x:Name="PART_RightHeaderGripper"
+                                    Grid.ColumnSpan="2"
+                                    HorizontalAlignment="Right"
+                                    Style="{StaticResource ColumnHeaderGripperStyle}" />
                             </Grid>
                         </Border>
                         <ControlTemplate.Triggers>
-                            <DataTrigger Binding="{Binding Column.SortDirection, RelativeSource={RelativeSource TemplatedParent}}" Value="Ascending">
+                            <Trigger Property="SortDirection" Value="Ascending">
                                 <Setter TargetName="SortArrow" Property="Text" Value="▲" />
                                 <Setter TargetName="SortArrow" Property="Visibility" Value="Visible" />
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Column.SortDirection, RelativeSource={RelativeSource TemplatedParent}}" Value="Descending">
+                            </Trigger>
+                            <Trigger Property="SortDirection" Value="Descending">
                                 <Setter TargetName="SortArrow" Property="Text" Value="▼" />
                                 <Setter TargetName="SortArrow" Property="Visibility" Value="Visible" />
-                            </DataTrigger>
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="{DynamicResource SurfaceAlt}" />
+                                <Setter Property="Background" Value="{DynamicResource HeaderHoverBackground}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource HeaderPressedBackground}" />
+                                <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
